@@ -6,6 +6,8 @@ import { C, F, R } from "../theme";
 import { useNavigation } from "@react-navigation/native";
 import { Btn, Small, hap } from "./kit";
 import { hasAct } from "../screens/Actividad";
+import { TOOL_BY_ID } from "../tools";
+import { useStore } from "../store";
 
 const inp = { fontFamily: F.body, fontSize: 16, color: C.ink, backgroundColor: C.surf, borderWidth: 1, borderColor: C.line, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, marginTop: 6 } as const;
 const Label = ({ t }: { t?: string }) => (t ? <Text style={{ fontFamily: F.bold, fontSize: 14, color: C.ink, marginTop: 14 }}>{t}</Text> : null);
@@ -13,6 +15,7 @@ const Label = ({ t }: { t?: string }) => (t ? <Text style={{ fontFamily: F.bold,
 export function FieldView({ f, k, it, set, startTimer, markAct, progId }: { progId?: string; f: Field; k: string; it: Item; set: (key: string, v: any) => void; startTimer: (s: number) => void; markAct: (a: string) => void }) {
   const d = it.dr || {};
   const nav = useNavigation<any>();
+  const { toolDone } = useStore();
   const [, tick] = useState(0);
   useEffect(() => { if (f.k !== "timer") return; const t = setInterval(() => tick((x) => x + 1), 1000); return () => clearInterval(t); }, [f.k]);
 
@@ -41,6 +44,17 @@ export function FieldView({ f, k, it, set, startTimer, markAct, progId }: { prog
         {fin ? <Text style={{ fontFamily: F.bold, color: C.sageD, marginTop: 6 }}>✓ Completado</Text>
           : run ? <><Text style={{ fontFamily: F.head, fontSize: 34, color: C.ink, marginTop: 6 }}>{mmss(tm!.end - Date.now())}</Text><Small>Seguí con lo tuyo. Cuando llegue a cero, volvé y completá el paso.</Small></>
           : <Btn style={{ marginTop: 10 }} label={`Empezar (${(f.s || 0) >= 60 ? Math.round((f.s || 0) / 60) + " min" : f.s + " s"})`} onPress={() => startTimer(f.s || 60)} />}
+      </View>
+    );
+  }
+  if (f.k === "tool" && f.a && TOOL_BY_ID[f.a]) {
+    const T = TOOL_BY_ID[f.a], dn = toolDone(f.a);
+    return (
+      <View style={{ backgroundColor: C.chip, borderRadius: R, padding: 14, marginTop: 14 }}>
+        <Text style={{ fontFamily: F.bold, fontSize: 15, color: C.ink }}>{T.emoji} {f.l}</Text>
+        {dn ? <Text style={{ fontFamily: F.bold, color: C.sageD, marginTop: 6 }}>✓ Usada hoy</Text> : f.d ? <Small style={{ marginTop: 4 }}>{f.d}</Small> : null}
+        <Btn style={{ marginTop: 10 }} kind={dn ? "ghost" : "sage"} label={dn ? "Abrir de nuevo" : "Abrir"} onPress={() => nav.navigate("Herramienta", { id: f.a })} />
+        {f.need === (false as any) ? <Small style={{ marginTop: 6 }}>Opcional.</Small> : null}
       </View>
     );
   }

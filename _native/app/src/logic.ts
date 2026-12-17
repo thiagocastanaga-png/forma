@@ -18,7 +18,7 @@ export const mmss = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)
 export function levelOf(n: number) { for (let i = 0; i < LEVELS.length; i++) if (n <= LEVELS[i].t) return i; return LEVELS.length - 1; }
 export function xpOf(n: number) { let x = n * 10; LEVELS.forEach((l) => { if (n > l.t) x += 20; }); return x; }
 
-export function fieldCheck(f: Field, key: string, it: Item): { ok: boolean; v?: any; msg?: string } {
+export function fieldCheck(f: Field, key: string, it: Item, toolDone?: (id: string) => boolean): { ok: boolean; v?: any; msg?: string } {
   const bad = (m: string) => ({ ok: false, msg: m });
   const d = it.dr || {};
   let v: any;
@@ -34,7 +34,7 @@ export function fieldCheck(f: Field, key: string, it: Item): { ok: boolean; v?: 
   if (f.k === "check") { const all = (f.o || []).every((_, i) => d[key + "_" + i] === 1); return all ? { ok: true, v: 1 } : bad("Marcá todo lo que hiciste. Si falta algo, hacelo primero y después completás el paso."); }
   if (f.k === "timer") return it.st && it.st.tm && Date.now() >= it.st.tm.end ? { ok: true, v: 1 } : bad("Falta terminar el tiempo: " + f.l + ".");
   if (f.k === "act") return it.st && it.st.acts && f.a && it.st.acts[f.a] ? { ok: true, v: 1 } : bad("Marcá la actividad como hecha cuando la completes.");
-  if (f.k === "tool") return !f.need || (it.st && it.st.acts && f.a && it.st.acts[f.a]) ? { ok: true, v: 1 } : bad("Falta usar la herramienta: " + f.l + ". " + (f.d || ""));
+  if (f.k === "tool") return !f.need || (f.a && toolDone && toolDone(f.a)) || (it.st && it.st.acts && f.a && it.st.acts[f.a]) ? { ok: true, v: 1 } : bad("Falta usar la herramienta: " + f.l + ". " + (f.d || ""));
   return { ok: true };
 }
 

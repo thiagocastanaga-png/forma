@@ -2,10 +2,11 @@ import React, { createContext, useContext, useEffect, useRef, useState, useCallb
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { PROG_BY_ID, FREE_N } from "./data";
 import { Item, count, doneToday, fieldCheck, whenOk, whenTxt, today } from "./logic";
+import { ToolData, emptyTool, toolDoneToday } from "./tools";
 
-export type State = { name: string | null; cur: string | null; items: Record<string, Item>; proUntil: number; devPro: boolean; created: number };
+export type State = { name: string | null; cur: string | null; items: Record<string, Item>; proUntil: number; devPro: boolean; created: number; tools: Record<string, ToolData> };
 const KEY = "forma-native-v1";
-const blank = (): State => ({ name: null, cur: null, items: {}, proUntil: 0, devPro: false, created: Date.now() });
+const blank = (): State => ({ name: null, cur: null, items: {}, proUntil: 0, devPro: false, created: Date.now(), tools: {} });
 
 type Ctx = {
   s: State; ready: boolean;
@@ -16,6 +17,9 @@ type Ctx = {
   startTimer: (id: string, secs: number) => void; markAct: (id: string, a: string) => void;
   submit: (id: string) => { ok: boolean; msg?: string };
   reset: () => void; toggleDevPro: () => void;
+  toolDone: (id: string) => boolean;
+  addEntry: (id: string, e: Record<string, any>) => void; delEntry: (id: string, idx: number) => void;
+  addRecord: (id: string, item: string, v: number) => void; review: (id: string) => void;
 };
 const Store = createContext<Ctx>(null as any);
 export const useStore = () => useContext(Store);
@@ -60,12 +64,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
       const required = (st.f || []).some((f) => f.k !== "tool" || (f.need as any) !== false);
       if (P.log && P.log.length && !anyLog && !required) return { ok: false, msg: "Cargá tu registro de hoy para que el paso cuente." };
-      for (let i = 0; i < (st.f || []).length; i++) { const r = fieldCheck(st.f![i], "F" + i, it); if (!r.ok) return r; data.f.push(r.v); }
+      for (let i = 0; i < (st.f || []).length; i++) { const r = fieldCheck(st.f![i], "F" + i, it, (id2) => toolDoneToday(x.tools[id2], today())); if (!r.ok) return r; data.f.push(r.v); }
       const next: Item = { ...it, done: { ...it.done, [n]: today() }, last: today(), dr: {}, st: null, fl: { ...(it.fl || {}), [n]: data.f } };
       if (P.log && anyLog) next.lg = { ...(it.lg || {}), [today()]: data.log };
       upd((y) => put(y, id, next));
       return { ok: true };
     },
+    toolDone: (id) => toolDoneToday(s.tools[id], today()),
+    addEntry: (id, e) => upd((x) => ({ ...x, tools: { ...x.tools, [id]: { ...(x.tools[id] || emptyTool()), e: [...(x.tools[id] || emptyTool()).e, { ...e, d: today() }] } } })),
+    delEntry: (id, idx) => upd((x) => { const t = x.tools[id] || emptyTool(); return { ...x, tools: { ...x.tools, [id]: { ...t, e: t.e.filter((_, i) => i !== idx) } } }; }),
+    addRecord: (id, item, v) => upd((x) => { const t = x.tools[id] || emptyTool(); return { ...x, tools: { ...x.tools, [id]: { ...t, r: { ...t.r, [item]: [...(t.r[item] || []), { d: today(), v }] } } } }; }),
+    review: (id) => upd((x) => { const t = x.tools[id] || emptyTool(); return { ...x, tools: { ...x.tools, [id]: { ...t, rv: [...(t.rv || []).filter((d) => d !== today()), today()] } } }; }),
     reset: () => { AsyncStorage.removeItem(KEY).catch(() => {}); setS(blank()); },
     toggleDevPro: () => upd((x) => ({ ...x, devPro: !x.devPro })),
   };

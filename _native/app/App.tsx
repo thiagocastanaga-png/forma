@@ -16,6 +16,8 @@ import Perfil from "./src/screens/Perfil";
 import Programa from "./src/screens/Programa";
 import Paso from "./src/screens/Paso";
 import Actividad from "./src/screens/Actividad";
+import Herramientas from "./src/screens/Herramientas";
+import Herramienta from "./src/screens/Herramienta";
 
 
 const Tab = createBottomTabNavigator();
@@ -28,6 +30,7 @@ function Tabs() {
     <Tab.Navigator screenOptions={{ headerShown: false, tabBarActiveTintColor: C.ink, tabBarInactiveTintColor: C.muted, tabBarLabelStyle: { fontFamily: F.bold, fontSize: 12 }, tabBarStyle: { backgroundColor: C.bg, borderTopColor: C.line } }}>
       <Tab.Screen name="Hoy" component={Hoy} options={{ tabBarIcon: icon("☀️") }} />
       <Tab.Screen name="Objetivos" component={Objetivos} options={{ tabBarIcon: icon("🎯") }} />
+      <Tab.Screen name="Herramientas" component={Herramientas} options={{ tabBarIcon: icon("🧰") }} />
       <Tab.Screen name="Perfil" component={Perfil} options={{ tabBarIcon: icon("👤") }} />
     </Tab.Navigator>
   );
@@ -43,6 +46,7 @@ function Root() {
         <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
         <Stack.Screen name="Programa" component={Programa} options={{ title: "" , headerShadowVisible: false }} />
         <Stack.Screen name="Paso" component={Paso} options={{ title: "Tu paso", headerShadowVisible: false }} />
+        <Stack.Screen name="Herramienta" component={Herramienta} options={{ title: "", headerShadowVisible: false }} />
         <Stack.Screen name="Actividad" component={Actividad} options={{ headerShown: false, presentation: "fullScreenModal" }} />
       </Stack.Navigator>
     </NavigationContainer>
