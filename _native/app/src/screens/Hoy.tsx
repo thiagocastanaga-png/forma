@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -7,6 +7,7 @@ import { EMOJI, FRASES, PROG_BY_ID } from "../data";
 import { count, doneToday, streak, whenOk } from "../logic";
 import { Btn, Card, H1, H2, P, Small } from "../ui/kit";
 import { C, F } from "../theme";
+import { askNotif, notifGranted, scheduleDaily } from "../notifs";
 
 export default function Hoy() {
   const nav = useNavigation<any>();
@@ -17,6 +18,8 @@ export default function Hoy() {
   const id = s.cur && PROG_BY_ID[s.cur] ? s.cur : null;
   const P_ = id ? PROG_BY_ID[id] : null, it = id ? s.items[id] : undefined, n = count(it);
   const fin = n >= 14, dn = doneToday(it);
+  const [notif, setNotif] = useState<boolean | null>(null);
+  useEffect(() => { notifGranted().then((g) => { setNotif(g); if (g) scheduleDaily(id); }); }, [id]);
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={["top"]}>
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
@@ -38,6 +41,14 @@ export default function Hoy() {
             <Btn label="Ver objetivos" onPress={() => nav.navigate("Objetivos")} />
           </Card>
         )}
+
+        {P_ && notif === false ? (
+          <Card style={{ backgroundColor: "#e4efe8", borderColor: "#e4efe8" }}>
+            <Text style={{ fontFamily: F.bold, color: C.ink }}>🔔 Un aviso por día</Text>
+            <Small style={{ marginTop: 4, marginBottom: 10 }}>Te avisamos a las {P_.reminder} para que no se te pase tu paso. Podés cambiarlo cuando quieras.</Small>
+            <Btn kind="ink" label="Activar avisos" onPress={async () => { const ok = await askNotif(); setNotif(ok); if (ok) scheduleDaily(id); }} />
+          </Card>
+        ) : null}
 
         <Card dark>
           <Small style={{ color: "#b9b4a6" }}>Para hoy</Small>

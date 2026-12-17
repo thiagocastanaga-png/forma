@@ -29,9 +29,9 @@ export default function Paso() {
           {dn ? <Card><H2>Listo por hoy ✓</H2><P style={{ marginTop: 6 }}>El próximo paso se habilita mañana.</P></Card> : !ok ? <Card><Small>{whenTxt(st)}</Small></Card> : (
             <>
               {Pg.log && Pg.log.length ? <><Text style={{ fontFamily: F.bold, fontSize: 12, color: C.muted, marginTop: 22, letterSpacing: 1 }}>TU REGISTRO DE HOY</Text>
-                {Pg.log.map((f, i) => <FieldView key={"L" + i} f={f} k={"L" + i} it={it} set={set} startTimer={(sec) => startTimer(id, sec)} markAct={(a) => markAct(id, a)} />)}</> : null}
+                {Pg.log.map((f, i) => <FieldView progId={id} key={"L" + i} f={f} k={"L" + i} it={it} set={set} startTimer={(sec) => startTimer(id, sec)} markAct={(a) => markAct(id, a)} />)}</> : null}
               {st.f && st.f.length ? <><Text style={{ fontFamily: F.bold, fontSize: 12, color: C.muted, marginTop: 22, letterSpacing: 1 }}>TU PASO</Text>
-                {st.f.map((f, i) => <FieldView key={"F" + i} f={f} k={"F" + i} it={it} set={set} startTimer={(sec) => startTimer(id, sec)} markAct={(a) => markAct(id, a)} />)}</> : null}
+                {st.f.map((f, i) => <FieldView progId={id} key={"F" + i} f={f} k={"F" + i} it={it} set={set} startTimer={(sec) => startTimer(id, sec)} markAct={(a) => markAct(id, a)} />)}</> : null}
               {msg ? <Text style={{ color: C.err, fontFamily: F.body, marginTop: 16 }}>{msg}</Text> : null}
               <Btn style={{ marginTop: 22 }} label="Completar el paso" onPress={enter} disabled={!can(id)} />
               <Small style={{ marginTop: 10 }}>El paso solo cuenta si lo completás de verdad.</Small>

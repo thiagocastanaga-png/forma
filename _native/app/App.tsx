@@ -15,6 +15,7 @@ import Objetivos from "./src/screens/Objetivos";
 import Perfil from "./src/screens/Perfil";
 import Programa from "./src/screens/Programa";
 import Paso from "./src/screens/Paso";
+import Actividad from "./src/screens/Actividad";
 
 
 const Tab = createBottomTabNavigator();
@@ -42,6 +43,7 @@ function Root() {
         <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
         <Stack.Screen name="Programa" component={Programa} options={{ title: "" , headerShadowVisible: false }} />
         <Stack.Screen name="Paso" component={Paso} options={{ title: "Tu paso", headerShadowVisible: false }} />
+        <Stack.Screen name="Actividad" component={Actividad} options={{ headerShown: false, presentation: "fullScreenModal" }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

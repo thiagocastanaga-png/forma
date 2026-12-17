@@ -3,13 +3,16 @@ import { Pressable, Text, TextInput, View } from "react-native";
 import { Field } from "../data";
 import { Item, mmss } from "../logic";
 import { C, F, R } from "../theme";
+import { useNavigation } from "@react-navigation/native";
 import { Btn, Small, hap } from "./kit";
+import { hasAct } from "../screens/Actividad";
 
 const inp = { fontFamily: F.body, fontSize: 16, color: C.ink, backgroundColor: C.surf, borderWidth: 1, borderColor: C.line, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, marginTop: 6 } as const;
 const Label = ({ t }: { t?: string }) => (t ? <Text style={{ fontFamily: F.bold, fontSize: 14, color: C.ink, marginTop: 14 }}>{t}</Text> : null);
 
-export function FieldView({ f, k, it, set, startTimer, markAct }: { f: Field; k: string; it: Item; set: (key: string, v: any) => void; startTimer: (s: number) => void; markAct: (a: string) => void }) {
+export function FieldView({ f, k, it, set, startTimer, markAct, progId }: { progId?: string; f: Field; k: string; it: Item; set: (key: string, v: any) => void; startTimer: (s: number) => void; markAct: (a: string) => void }) {
   const d = it.dr || {};
+  const nav = useNavigation<any>();
   const [, tick] = useState(0);
   useEffect(() => { if (f.k !== "timer") return; const t = setInterval(() => tick((x) => x + 1), 1000); return () => clearInterval(t); }, [f.k]);
 
@@ -49,8 +52,12 @@ export function FieldView({ f, k, it, set, startTimer, markAct }: { f: Field; k:
         {f.d ? <Small style={{ marginTop: 4 }}>{f.d}</Small> : null}
         {done ? <Text style={{ fontFamily: F.bold, color: C.sageD, marginTop: 8 }}>✓ Hecha</Text> : (
           <>
-            <Small style={{ marginTop: 6 }}>La versión guiada e interactiva llega en la próxima actualización. Hacela por tu cuenta con la descripción de arriba y marcala cuando termines.</Small>
-            <Btn style={{ marginTop: 10 }} kind="ghost" label="Ya la hice" onPress={() => markAct(f.a || "")} />
+            {f.k === "act" && hasAct(f.a) && progId ? <Btn style={{ marginTop: 10 }} label="Hacer ahora" onPress={() => nav.navigate("Actividad", { id: progId, key: f.a })} /> : (
+              <>
+                <Small style={{ marginTop: 6 }}>La versión guiada de esta herramienta llega en la próxima actualización. Hacela por tu cuenta con la descripción de arriba y marcala cuando termines.</Small>
+                <Btn style={{ marginTop: 10 }} kind="ghost" label="Ya la hice" onPress={() => markAct(f.a || "")} />
+              </>
+            )}
           </>
         )}
         {f.k === "tool" && !f.need ? <Small style={{ marginTop: 6 }}>Opcional.</Small> : null}
