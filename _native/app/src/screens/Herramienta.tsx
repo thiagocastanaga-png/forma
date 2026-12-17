@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { Animated, Easing } from "react-native";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useStore } from "../store";
 import { TOOL_BY_ID, TF, ToolDef, RItem, bestOf, fmtLine, fmtV } from "../tools";
-import { today } from "../logic";
+import { today, mmss } from "../logic";
 import { Btn, Card, H1, H2, P, Small, hap } from "../ui/kit";
 import { C, F, R } from "../theme";
 
@@ -121,6 +122,37 @@ function Deck({ T }: { T: ToolDef }) {
   );
 }
 
+
+const PATTERNS: Record<string, number[]> = { "Caja 4-4-4-4": [4, 4, 4, 4], "4-7-8": [4, 7, 8, 0], "Coherente 5-5": [5, 5, 0, 0] };
+const PH = ["Inhalá", "Sostené", "Soltá", "Pausa"];
+function Run({ T }: { T: ToolDef }) {
+  const { addEntry, toolDone } = useStore(); const br = T.kind === "breath";
+  const [pat, setPat] = useState("Caja 4-4-4-4"); const [mins, setMins] = useState(br ? 3 : 25); const [end, setEnd] = useState(0); const [now, setNow] = useState(Date.now()); const [t0, setT0] = useState(0); const [fin, setFin] = useState(false);
+  const sc = useRef(new Animated.Value(1)).current; const lastPh = useRef(-1);
+  useEffect(() => { const i = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(i); }, []);
+  const rem = end ? end - now : 0, run = !!end && rem > 0;
+  const seq = PATTERNS[pat], cyc = seq.reduce((a, b) => a + b, 0) * 1000;
+  let phase = 0, label = "";
+  if (run && br) { const ph = seq.map((d, i) => [i, d]).filter((x) => x[1] > 0); let el = ((now - t0) % cyc) / 1000; for (const [i, d] of ph) { if (el < d) { phase = i; break; } el -= d; } label = PH[phase]; }
+  useEffect(() => { if (!run || !br || lastPh.current === phase) return; lastPh.current = phase; hap("l"); if (phase === 0 || phase === 2) Animated.timing(sc, { toValue: phase === 0 ? 1.4 : 1, duration: seq[phase] * 1000, easing: Easing.inOut(Easing.ease), useNativeDriver: true }).start(); }, [phase, run]);
+  useEffect(() => { if (end && !fin && Date.now() >= end) { setFin(true); addEntry(T.id, br ? { p: pat, m: mins } : { m: mins }); hap("ok"); } }, [now]);
+  if (fin) return <Card style={{ alignItems: "center" }}><Text style={{ fontSize: 52 }}>✨</Text><H2>¡Listo!</H2><P style={{ marginTop: 6 }}>{br ? "Sesión de respiración completa." : "Sesión de foco completa."}</P><Btn style={{ alignSelf: "stretch", marginTop: 14 }} kind="ink" label="Otra vez" onPress={() => { setFin(false); setEnd(0); lastPh.current = -1; sc.setValue(1); }} /></Card>;
+  if (!run) return (
+    <Card>
+      {br ? <><Lab t="Ritmo" /><View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 }}>{Object.keys(PATTERNS).map((k) => <Pressable key={k} onPress={() => setPat(k)} style={{ backgroundColor: pat === k ? C.ink : C.chip, borderRadius: 999, paddingVertical: 10, paddingHorizontal: 14 }}><Text style={{ fontFamily: F.bold, color: pat === k ? C.bg : C.ink }}>{k}</Text></Pressable>)}</View></> : null}
+      <Lab t="Duración" /><View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>{(br ? [2, 3, 5] : [15, 25, 45, 60]).map((m) => <Pressable key={m} onPress={() => setMins(m)} style={{ backgroundColor: mins === m ? C.ink : C.chip, borderRadius: 999, paddingVertical: 10, paddingHorizontal: 16 }}><Text style={{ fontFamily: F.bold, color: mins === m ? C.bg : C.ink }}>{m} min</Text></Pressable>)}</View>
+      <Btn style={{ marginTop: 18 }} label="Empezar" onPress={() => { const n = Date.now(); setT0(n); setEnd(n + mins * 60000); lastPh.current = -1; }} />
+    </Card>
+  );
+  return (
+    <Card style={{ alignItems: "center" }}>
+      {br ? <View style={{ height: 200, justifyContent: "center" }}><Animated.View style={{ width: 120, height: 120, borderRadius: 60, backgroundColor: C.sage, alignItems: "center", justifyContent: "center", transform: [{ scale: sc }] }}><Text style={{ fontFamily: F.bold, fontSize: 16, color: C.ink }}>{label}</Text></Animated.View></View> : null}
+      <Text style={{ fontFamily: F.head, fontSize: 48, color: C.ink, marginVertical: 10 }}>{mmss(rem)}</Text>
+      <Btn kind="ghost" label="Cancelar" onPress={() => { setEnd(0); }} />
+    </Card>
+  );
+}
+
 export default function Herramienta() {
   const nav = useNavigation<any>(); const { id } = useRoute<any>().params as { id: string }; const T = TOOL_BY_ID[id]; const { toolDone } = useStore();
   if (!T) return null;
@@ -133,7 +165,7 @@ export default function Herramienta() {
           <P style={{ marginTop: 6 }}>{T.d}</P>
           {toolDone(T.id) ? <Text style={{ fontFamily: F.bold, color: C.sageD, marginTop: 10 }}>✓ Usada hoy</Text> : null}
           {T.simple ? <Small style={{ marginTop: 8 }}>Versión simple: la versión completa con cuentas y gráficos llega más adelante.</Small> : null}
-          {T.kind === "entries" ? <Entries T={T} /> : T.kind === "records" ? <Records T={T} /> : <Deck T={T} />}
+          {T.kind === "entries" ? <Entries T={T} /> : T.kind === "records" ? <Records T={T} /> : T.kind === "deck" ? <Deck T={T} /> : <Run T={T} />}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

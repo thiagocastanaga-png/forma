@@ -2,7 +2,7 @@ import REC from "./data/records.json";
 
 export type TF = { key: string; l: string; k: "text" | "num" | "choice" | "time"; ph?: string; o?: string[]; opt?: boolean; max?: number };
 export type RItem = { id: string; sp: string; n: string; u: string; up: boolean; how: string };
-export type ToolDef = { id: string; n: string; d: string; emoji: string; kind: "entries" | "records" | "deck"; fields?: TF[]; line?: string; items?: RItem[]; simple?: boolean };
+export type ToolDef = { id: string; n: string; d: string; emoji: string; kind: "entries" | "records" | "deck" | "breath" | "focus"; fields?: TF[]; line?: string; items?: RItem[]; simple?: boolean };
 
 const E = (id: string, emoji: string, n: string, d: string, fields: TF[], line: string, simple = false): ToolDef => ({ id, n, d, emoji, kind: "entries", fields, line, simple });
 
@@ -42,6 +42,20 @@ export const TOOLS: ToolDef[] = [
   E("viaje", "✈️", "Mi viaje", "Destino, fecha y presupuesto.", [
     { key: "d", l: "Destino", k: "text" }, { key: "f", l: "Fecha", k: "text", ph: "Ej: enero" }, { key: "p", l: "Presupuesto ($)", k: "num", max: 99999999 }], "{d} · {f} · ${p}", true),
   E("valija", "🧳", "Valija", "Lo que ya guardaste.", [{ key: "i", l: "Qué guardaste", k: "text" }], "{i}", true),
+  E("matriz", "🧭", "Matriz de prioridades", "Ordená lo pendiente y elegí tu foco de hoy.", [
+    { key: "t", l: "Tarea pendiente", k: "text" }, { key: "q", l: "Cuadrante", k: "choice", o: ["Urgente e importante", "Importante, no urgente", "Urgente, no importante", "Ni lo uno ni lo otro"] }], "{t} · {q}", true),
+  E("revision", "🗓️", "Revisión semanal", "Cuatro preguntas para cerrar la semana.", [
+    { key: "a", l: "¿Qué salió bien esta semana?", k: "text" }, { key: "b", l: "¿Qué salió mal o te frenó?", k: "text" }, { key: "c", l: "¿Qué aprendiste?", k: "text" }, { key: "d", l: "Prioridad de la próxima semana", k: "text" }], "Prioridad: {d}", true),
+  E("rutinas", "✅", "Mis rutinas", "Anotá la rutina que hiciste hoy.", [
+    { key: "r", l: "Rutina", k: "text", ph: "Ej: mañana, noche, estudio" }, { key: "p", l: "Pasos que hiciste", k: "text" }], "{r} · {p}", true),
+  E("comidas", "🍽️", "Comidas y agua", "Tus comidas y tus vasos de agua del día.", [
+    { key: "c", l: "Comidas que hiciste", k: "choice", o: ["1", "2", "3", "4"] }, { key: "w", l: "Vasos de agua", k: "num", max: 30 }], "{c} comidas · {w} vasos de agua", true),
+  E("menu", "🛒", "Menú semanal y compras", "Qué vas a comer y qué tenés que comprar.", [
+    { key: "d", l: "Día y comida", k: "text", ph: "Ej: lunes almuerzo: pollo con arroz" }, { key: "x", l: "Qué falta comprar", k: "text", opt: true }], "{d} · {x}", true),
+  E("ahorro", "🐷", "Metas de ahorro", "Poné una meta y sumá aportes.", [
+    { key: "g", l: "Meta", k: "text", ph: "Ej: zapatillas" }, { key: "m", l: "Aporte de hoy ($)", k: "num", max: 99999999 }], "{g} · aporte ${m}", true),
+  { id: "ritmos", n: "Respiración con ritmos", d: "Caja, 4-7-8 y coherente, con guía animada.", emoji: "🌬️", kind: "breath" },
+  { id: "enfoque", n: "Foco con contador", d: "Sesiones de 15 a 60 minutos.", emoji: "⏱️", kind: "focus" },
   { id: "tarjetas", n: "Tarjetas de repaso", d: "Creá tarjetas y repasalas.", emoji: "🗂️", kind: "deck" },
 ];
 export const TOOL_BY_ID: Record<string, ToolDef> = Object.fromEntries(TOOLS.map((t) => [t.id, t]));
